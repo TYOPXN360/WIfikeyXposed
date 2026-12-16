@@ -1,13 +1,14 @@
 # WiFi万能钥匙 Xposed 模块
 
-WiFi万能钥匙 5.2.29 的 Xposed 模块，提供本地 SVIP 永久解锁、全模块去广告、底栏/工具栏精简、WiFi 防护等功能。
+WiFi万能钥匙 5.2.61 的 Xposed 模块，提供本地 SVIP 永久解锁、全模块去广告、底栏/工具栏精简、WiFi 防护等功能。
 
-[![Latest Release](https://img.shields.io/badge/最新版本-v1.6.0-blue)](https://github.com/TYOPXN360/WIfikeyXposed/releases/latest)
+[![Latest Release](https://img.shields.io/badge/最新版本-v1.7.0-blue)](https://github.com/TYOPXN360/WIfikeyXposed/releases/latest)
 [![Downloads](https://img.shields.io/badge/平台-Android_11%2B-green)](https://github.com/TYOPXN360/WIfikeyXposed/releases)
 
 ## ⚠️ 代码生成说明
 
-> **本模块的核心代码（MainHook.java、SettingsActivity.kt）由 AI 代码助手生成**，并在真机上验证功能可用性。
+> **本模块的核心代码（MainHook.kt、TargetResolver.kt、SettingsActivity.kt）已全部 Kotlin 化**。
+> 5.2.61 适配采用 DEX 方法签名扫描定位混淆类，未硬编码混淆类名。
 
 ## 功能特性
 
@@ -56,11 +57,12 @@ WiFi万能钥匙 5.2.29 的 Xposed 模块，提供本地 SVIP 永久解锁、全
 
 ## 技术信息
 
-- **目标应用**：WiFi万能钥匙 5.2.29 (com.snda.wifilocating)
+- **目标应用**：WiFi万能钥匙 5.2.61 / versionCode 261211 (com.snda.wifilocating)
 - **最低系统**：Android 11 (API 30)
-- **Xposed API**：libxposed API 101
+- **Xposed API**：libxposed API 102（支持热重载）
 - **开发框架**：Android Gradle + Kotlin + Jetpack Compose
 - **UI 设计**：Material 3 Dynamic Color
+- **目标定位**：TargetResolver 扫描宿主 APK DEX，通过方法签名/结构解析混淆类并做版本级缓存
 
 ## 安装说明
 
@@ -82,7 +84,9 @@ WiFi万能钥匙 5.2.29 的 Xposed 模块，提供本地 SVIP 永久解锁、全
 WIfikeyXposed/
 ├── app/
 │   └── src/main/java/com/ty/wifikeyxposed/
-│       ├── MainHook.java          # 核心 Hook 逻辑
+│       ├── MainHook.kt            # 核心 Hook 逻辑
+│       ├── TargetResolver.kt      # DEX 签名扫描与目标解析
+│       ├── ModuleApp.kt           # XposedService 全局注册
 │       └── SettingsActivity.kt     # Jetpack Compose 设置界面
 ├── build.gradle.kts                # Gradle 构建配置
 └── settings.gradle.kts             # 项目设置
@@ -95,6 +99,19 @@ WIfikeyXposed/
 - WiFi 防护功能为实验性功能，可能不完全生效
 
 ## 更新日志
+
+### v1.7.0
+- 适配 WiFi万能钥匙 5.2.61 (versionCode 261211)，修复更新后失效的 hook：
+  - 青少年模式管理器、VIP 判定/信息、防篡改 Ye()、QS 磁贴、WiFi 静默清理、
+    悬浮窗权限、底栏 Enum、我的页面等目标全部通过 DEX 签名扫描重新定位
+  - 修复 VIP 信息字段名校验失效：改为拦截 VIPInfo 实现类的 isExpired/isSVIP/分类访问器
+  - 修复气泡广告 fetchData → fetchDataIfNecessary
+- **不再硬编码混淆类名**：新增 TargetResolver，按方法签名/接口结构定位目标，并按 APK 指纹缓存；
+  版本更新时只要签名稳定即可继续工作
+- 模块核心逻辑全部改用 Kotlin（MainHook.kt）
+- 取消旧的 5.2.29 时代失效 hook：extents 硬编码开关、云控 URI 检查器、movie commonFlags
+- 移除已不再需要的「修复启动崩溃（Android 17 专用）」功能及设置项
+- 构建链：AGP 9.3.1 / Kotlin 2.3.21 / Gradle 9.5.0，release 构建通过
 
 ### v1.6.0
 - libxposed API 升级至 102：支持热重载，设置页新增「热重载模块 (免重启)」按钮

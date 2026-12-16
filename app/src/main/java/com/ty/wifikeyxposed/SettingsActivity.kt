@@ -228,8 +228,6 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
     var bypassOverlayGuide by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("bypass_overlay_guide", false)) }
     var bypassAntiTamper by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("bypass_anti_tamper", false)) }
     var hideSpeedUp by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_speed_up", false)) }
-    // 兼容性修复: 默认关闭, Android 17 (16KB 内存页) 专用, 仅当目标应用无法打开时才需开启
-    var fixNativeBridge by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("fix_native_bridge_crash", false)) }
 
     var expandFeature by remember { mutableStateOf(true) }
     var expandBottomBar by remember { mutableStateOf(true) }
@@ -495,17 +493,6 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                                 }
                             }
                         }
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "修复启动崩溃 (Android 17 专用)",
-                            subtitle = "16KB 内存页设备上应用打不开(启动闪退)时才需要开启；开启后以无 native 层模式运行，部分联网/安全功能受限",
-                            icon = Icons.Default.Build,
-                            checked = fixNativeBridge,
-                            onCheckedChange = {
-                                fixNativeBridge = it
-                                prefs.edit().putBoolean("fix_native_bridge_crash", it).apply()
-                            }
-                        )
                     }
                 }
             }

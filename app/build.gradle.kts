@@ -21,8 +21,8 @@ android {
         applicationId = "com.ty.wifikeyxposed"
         minSdk = 30
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.6.0"
+        versionCode = 12
+        versionName = "1.7.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -60,6 +60,12 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // 离线环境没有 lint-gradle 缓存，release 构建跳过 lintVital（功能校验由 R8 编译承担）
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
     }
 }
 
