@@ -158,6 +158,8 @@ class MainHook : XposedModule() {
             log(4, TAG, "hookFloatingBall 完成")
             hookHomeWidgets(classLoader)
             log(4, TAG, "hookHomeWidgets 完成")
+            hookAutoSpeedUp(classLoader)
+            log(4, TAG, "hookAutoSpeedUp 完成")
             hookAds(classLoader)
             log(4, TAG, "hookAds 完成")
             hookCloudControl(classLoader)
@@ -405,7 +407,7 @@ class MainHook : XposedModule() {
     // ---------------------------------------------------------------------
 
     private fun hookHomeWidgets(classLoader: ClassLoader) {
-        if (!isAnyToolHideEnabled() && !isFeatureEnabled("remove_ads", false) && !isFeatureEnabled("hide_speed_up", false)) return
+        if (!isFeatureEnabled("hide_tool_area", false) && !isFeatureEnabled("remove_ads", false) && !isFeatureEnabled("hide_speed_up", false)) return
         try {
             val homeDialogCls = targetClass(targets?.homeDialog) ?: return
             var n0Method: Method? = null
@@ -433,7 +435,6 @@ class MainHook : XposedModule() {
                     bindingField.isAccessible = true
                     val binding = bindingField.get(dialog)
                     if (binding != null) {
-                        val rnField = binding.javaClass.getField("rnLayout")
                         val getRootMethod = binding.javaClass.getMethod("getRoot")
                         val rootView = getRootMethod.invoke(binding) as? View
                         if (rootView is ViewGroup) {
@@ -455,49 +456,9 @@ class MainHook : XposedModule() {
                 }
                 result
             })
-            log(4, TAG, "Hooked HomeDialog.n0() for tool hide (5.2.61)")
+            log(4, TAG, "Hooked HomeDialog.n0() for home widget hide")
         } catch (e: Throwable) {
             log(6, TAG, "Failed to hook HomeDialog.n0(): ${e.message}")
-        }
-    }
-
-    private fun hideToolsInView(root: View) {
-        if (root !is ViewGroup) return
-        for (i in 0 until root.childCount) {
-            val child = root.getChildAt(i)
-            val desc = child.contentDescription?.toString()?.trim()
-            if (!desc.isNullOrEmpty()) {
-                val pk = mapToolDescToPrefKey(desc)
-                if (pk != null && isFeatureEnabled(pk, false) && child.visibility != View.GONE) {
-                    child.visibility = View.GONE
-                    logOnce("tool-desc-$desc", 4, "Hid tool (desc): $desc")
-                }
-            }
-            if (child is TextView) {
-                val text = child.text.toString().trim()
-                val pk = mapToolDescToPrefKey(text)
-                if (pk != null && isFeatureEnabled(pk, false) && child.visibility != View.GONE) {
-                    child.visibility = View.GONE
-                    logOnce("tool-text-$text", 4, "Hid tool (text): $text")
-                }
-            }
-            if (child is ViewGroup) {
-                var found = false
-                for (j in 0 until child.childCount) {
-                    val sub = child.getChildAt(j)
-                    if (sub is TextView) {
-                        val text = sub.text.toString().trim()
-                        val pk = mapToolDescToPrefKey(text)
-                        if (pk != null && isFeatureEnabled(pk, false) && child.visibility != View.GONE) {
-                            child.visibility = View.GONE
-                            logOnce("tool-child-$text", 4, "Hid tool (child text): $text")
-                            found = true
-                            break
-                        }
-                    }
-                }
-                if (!found) hideToolsInView(child)
-            }
         }
     }
 
@@ -522,39 +483,49 @@ class MainHook : XposedModule() {
         if (isFeatureEnabled("hide_speed_up", false)) {
             hideViewById(root, "speed_up_layout")
         }
-        if (isAnyToolHideEnabled()) {
-            hideToolsInView(root)
-            hideViewById(root, "rnLayout")
+        if (isFeatureEnabled("hide_tool_area", false)) {
+            // 5.2.62 起首页工具栏由 RN 渲染（RnHomesView），不再支持按单项精简，仅支持整体隐藏
+            hideViewById(root, "rn_layout")
         }
     }
 
-    private fun isAnyToolHideEnabled(): Boolean {
-        val keys = arrayOf(
-            "hide_tool_clean", "hide_tool_speedup", "hide_tool_cooling",
-            "hide_tool_speedtest", "hide_tool_network", "hide_tool_security",
-            "hide_tool_kuaikan", "hide_tool_novel", "hide_tool_game", "hide_tool_more",
-            "hide_tool_pieces", "hide_tool_douyin_coupon", "hide_tool_friend_msg"
-        )
-        return keys.any { isFeatureEnabled(it, false) }
-    }
+    // ---------------------------------------------------------------------
+    // 连接 WiFi 后自动加速拦截
+    // ---------------------------------------------------------------------
 
-    private fun mapToolDescToPrefKey(name: String?): String? {
-        if (name.isNullOrEmpty()) return null
-        return when {
-            name == "垃圾清理" -> "hide_tool_clean"
-            name == "手机加速" -> "hide_tool_speedup"
-            name == "手机降温" -> "hide_tool_cooling"
-            name == "网络测速" -> "hide_tool_speedtest"
-            name == "网络加速" -> "hide_tool_network"
-            name == "安全检测" -> "hide_tool_security"
-            name.contains("快看") -> "hide_tool_kuaikan"
-            name == "免费小说" -> "hide_tool_novel"
-            name == "游戏中心" -> "hide_tool_game"
-            name == "更多" -> "hide_tool_more"
-            name == "文件碎片" -> "hide_tool_pieces"
-            name.contains("抖音优惠") -> "hide_tool_douyin_coupon"
-            name == "好友消息" -> "hide_tool_friend_msg"
-            else -> null
+    /**
+     * 5.2.62 连接成功后 ConnectDialog 会自动进入「网络加速」步骤：
+     * 连接成功动画结束 -> showSpeedLayout(Ljava/lang/Long;)V 展示加速界面。
+     * 该方法在类内签名唯一（唯一以 java.lang.Long 为参数返回 void 的方法），据此定位，
+     * 不硬编码混淆方法名。拦截后直接关闭连接弹窗，即“跳过自动 WiFi 加速”。
+     */
+    private fun hookAutoSpeedUp(classLoader: ClassLoader) {
+        if (!isFeatureEnabled("block_auto_speedup", false)) return
+        try {
+            val cls = targetClass(targets?.connectDialog) ?: run {
+                log(5, TAG, "ConnectDialog 目标类为空，跳过自动加速拦截")
+                return
+            }
+            val target = cls.declaredMethods.firstOrNull { m ->
+                m.returnType == Void.TYPE &&
+                    m.parameterCount == 1 &&
+                    m.parameterTypes[0] == java.lang.Long::class.java
+            }
+            if (target == null) {
+                log(5, TAG, "ConnectDialog 未找到 showSpeedLayout(Long)，跳过自动加速 hook")
+                return
+            }
+            hook(target).intercept(XposedInterface.Hooker { chain ->
+                try {
+                    (chain.thisObject as? android.app.Dialog)?.dismiss()
+                } catch (_: Throwable) {
+                }
+                logOnce("block-auto-speedup", 4, "已跳过连接后的自动 WiFi 加速")
+                null
+            })
+            log(4, TAG, "Hooked ConnectDialog.${target.name} for auto speedup skip")
+        } catch (e: Throwable) {
+            log(6, TAG, "Failed to hook auto speedup: ${e.message}")
         }
     }
 

@@ -54,6 +54,7 @@ internal class TargetResolver(
         val mainActivity: String? = null,
         val extensionsKt: String? = null,
         val homeDialog: String? = null,
+        val connectDialog: String? = null,
         val bubbleView: String? = null,
         val adStrategy: String? = null,
         val abstractAds: String? = null,
@@ -276,6 +277,7 @@ internal class TargetResolver(
             mainActivity = pick("MainActivity")?.let { binaryName(it) },
             extensionsKt = pick("ExtentionsKt")?.let { binaryName(it) },
             homeDialog = pick("HomeDialog")?.let { binaryName(it) },
+            connectDialog = pick("ConnectDialog")?.let { binaryName(it) },
             bubbleView = pick("BubbleView")?.let { binaryName(it) },
             adStrategy = pick("AdStrategy")?.let { binaryName(it) },
             abstractAds = pick("AbstractAds")?.let { binaryName(it) },
@@ -449,7 +451,7 @@ internal class TargetResolver(
         log(4, "[resolver] vipPredicate=${t.vipPredicateClass}.${t.vipPredicateMethods}")
         log(4, "[resolver] vipInfo=${t.vipInfoInterface} expired=${t.vipExpiredMethod} svip=${t.vipSvipMethod}")
         log(4, "[resolver] vipInfoImpls=${t.vipInfoImpls}")
-        log(4, "[resolver] semantic: main=${t.mainActivity} me=${t.meFragment} ext=${t.extensionsKt} home=${t.homeDialog} web=${t.webTabCandidates}")
+        log(4, "[resolver] semantic: main=${t.mainActivity} me=${t.meFragment} ext=${t.extensionsKt} home=${t.homeDialog} connect=${t.connectDialog} web=${t.webTabCandidates}")
     }
 
     // ----------------------------------------------------------------- cache
@@ -479,6 +481,7 @@ internal class TargetResolver(
                 mainActivity = json.nullableString("mainActivity"),
                 extensionsKt = json.nullableString("extensionsKt"),
                 homeDialog = json.nullableString("homeDialog"),
+                connectDialog = json.nullableString("connectDialog"),
                 bubbleView = json.nullableString("bubbleView"),
                 adStrategy = json.nullableString("adStrategy"),
                 abstractAds = json.nullableString("abstractAds"),
@@ -513,6 +516,7 @@ internal class TargetResolver(
             json.put("mainActivity", t.mainActivity ?: JSONObject.NULL)
             json.put("extensionsKt", t.extensionsKt ?: JSONObject.NULL)
             json.put("homeDialog", t.homeDialog ?: JSONObject.NULL)
+            json.put("connectDialog", t.connectDialog ?: JSONObject.NULL)
             json.put("bubbleView", t.bubbleView ?: JSONObject.NULL)
             json.put("adStrategy", t.adStrategy ?: JSONObject.NULL)
             json.put("abstractAds", t.abstractAds ?: JSONObject.NULL)
@@ -657,7 +661,7 @@ internal class TargetResolver(
     }
 
     private companion object {
-        const val CACHE_VERSION = 1
+        const val CACHE_VERSION = 3
         const val ACC_STATIC = 0x8
         const val ACC_INTERFACE = 0x200
         const val PERMISSION_PREFIX = "Lcom/wifitutu/link/foundation/kernel/permission/"
@@ -668,6 +672,7 @@ internal class TargetResolver(
             "MainActivity",
             "ExtentionsKt",
             "HomeDialog",
+            "ConnectDialog",
             "BubbleView",
             "AdStrategy",
             "AbstractAds",

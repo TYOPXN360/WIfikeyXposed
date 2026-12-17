@@ -1,8 +1,8 @@
 # WiFi万能钥匙 Xposed 模块
 
-WiFi万能钥匙 5.2.61 的 Xposed 模块，提供本地 SVIP 永久解锁、全模块去广告、底栏/工具栏精简、WiFi 防护等功能。
+WiFi万能钥匙 5.2.62 的 Xposed 模块（兼容 5.2.61），提供本地 SVIP 永久解锁、全模块去广告、底栏/工具栏精简、WiFi 防护等功能。
 
-[![Latest Release](https://img.shields.io/badge/最新版本-v1.7.0-blue)](https://github.com/TYOPXN360/WIfikeyXposed/releases/latest)
+[![Latest Release](https://img.shields.io/badge/最新版本-v1.7.5--pre1-orange)](https://github.com/TYOPXN360/WIfikeyXposed/releases)
 [![Downloads](https://img.shields.io/badge/平台-Android_11%2B-green)](https://github.com/TYOPXN360/WIfikeyXposed/releases)
 
 ## ⚠️ 代码生成说明
@@ -19,6 +19,7 @@ WiFi万能钥匙 5.2.61 的 Xposed 模块，提供本地 SVIP 永久解锁、全
 - **青少年模式增强**：优化青少年模式体验
 - **免 Root 重启**：设置界面一键重启目标应用，无需 Root 权限
 - **主页广告气泡屏蔽**：隐藏主页右下角的「签到领现金」浮动广告球
+- **禁止自动加速**：连接 WiFi 后跳过 App 自动进入的网络加速步骤（连接成功动画结束后直接关闭连接弹窗）
 
 ### 底栏精简
 可隐藏底部导航栏中的标签页：
@@ -26,11 +27,10 @@ WiFi万能钥匙 5.2.61 的 Xposed 模块，提供本地 SVIP 永久解锁、全
 - DeepSeek、商城、公交、电影、AI连接、逛逛
 
 ### 工具栏精简
-支持独立控制以下首页工具栏组件的显示/隐藏：
-- 垃圾清理、手机加速、手机降温、网络测速
-- 网络加速、安全检测、快看、免费小说
-- 游戏中心、更多、VIP 入口、用户反馈
-- 赋能中心、动态卡片、目标30、地区工具
+- 5.2.62 起首页工具栏改由 RN 渲染（`RnHomesView`），App 不再暴露单项入口，模块也只提供
+  「精简工具栏」一个开关：整体隐藏首页工具栏区域
+- 原先的垃圾清理 / 手机加速 / 手机降温 / 网络测速 / 网络加速 / 安全检测 / 快看 / 免费小说 /
+  游戏中心 / 更多 / 文件碎片 / 抖音优惠 / 好友消息 等 13 个单项开关已移除
 
 ### 快捷设置绕过
 - **跳过 QS 磁贴引导**：连接 WiFi 时跳过「添加快速设置磁贴」引导弹窗
@@ -54,10 +54,11 @@ WiFi万能钥匙 5.2.61 的 Xposed 模块，提供本地 SVIP 永久解锁、全
 - ✅ 快捷设置绕过正常工作
 - ✅ 免 Root 重启正常工作
 - ✅ 主页广告气泡屏蔽正常工作
+- ✅ 禁止自动加速（5.2.62 真机日志验证）
 
 ## 技术信息
 
-- **目标应用**：WiFi万能钥匙 5.2.61 / versionCode 261211 (com.snda.wifilocating)
+- **目标应用**：WiFi万能钥匙 5.2.62 / versionCode 261217 (com.snda.wifilocating)，兼容 5.2.61 / 261211
 - **最低系统**：Android 11 (API 30)
 - **Xposed API**：libxposed API 102（支持热重载）
 - **开发框架**：Android Gradle + Kotlin + Jetpack Compose
@@ -99,6 +100,17 @@ WIfikeyXposed/
 - WiFi 防护功能为实验性功能，可能不完全生效
 
 ## 更新日志
+
+### v1.7.5-pre1（预发布）
+- 适配 WiFi万能钥匙 5.2.62 (versionCode 261217)，5.2.61 仍兼容
+- 工具栏精简适配 5.2.62：首页工具栏改为 RN 渲染（`RnHomesView`），App 不再暴露单项入口，
+  移除 13 个单项开关，只保留「精简工具栏」整体隐藏（`hide_tool_area`）
+- 新增「禁止自动加速」：连接 WiFi 后跳过 App 自动进入的网络加速步骤，
+  连接成功动画结束后直接关闭连接弹窗（hook `ConnectDialog.x1(Ljava/lang/Long;)V`）
+- 复核「跳过 QS 磁贴引导」：静态分析确认 hook 命中 `rq0.a.Rq()`，
+  同时覆盖连接前引导（`io0/h0.si`）、连接后引导（`ConnectDialog.x1` → `lp()`）
+  与功能页引导（`io0/h0.sc` → `mt()`）三处入口
+- TargetResolver：新增 `ConnectDialog` 语义类解析，缓存版本升至 3（旧缓存自动失效重建）
 
 ### v1.7.0
 - 适配 WiFi万能钥匙 5.2.61 (versionCode 261211)，修复更新后失效的 hook：

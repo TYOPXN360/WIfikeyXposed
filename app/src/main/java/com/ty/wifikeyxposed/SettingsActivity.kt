@@ -200,19 +200,6 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
     var liteTeenager by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("lite_teenager", false)) }
     var removeCloudControl by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("remove_cloud_control", false)) }
 
-    var hideToolClean by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_clean", false)) }
-    var hideToolSpeedup by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_speedup", false)) }
-    var hideToolCooling by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_cooling", false)) }
-    var hideToolSpeedtest by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_speedtest", false)) }
-    var hideToolNetwork by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_network", false)) }
-    var hideToolSecurity by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_security", false)) }
-    var hideToolKuaikan by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_kuaikan", false)) }
-    var hideToolNovel by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_novel", false)) }
-    var hideToolGame by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_game", false)) }
-    var hideToolMore by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_more", false)) }
-    var hideToolPieces by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_pieces", false)) }
-    var hideToolDouyinCoupon by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_douyin_coupon", false)) }
-    var hideToolFriendMsg by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_friend_msg", false)) }
     var hideToolVip by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_vip", false)) }
     var hideToolUser by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_user", false)) }
     var hideToolIm by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_tool_im", false)) }
@@ -228,6 +215,7 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
     var bypassOverlayGuide by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("bypass_overlay_guide", false)) }
     var bypassAntiTamper by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("bypass_anti_tamper", false)) }
     var hideSpeedUp by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("hide_speed_up", false)) }
+    var blockAutoSpeedup by remember(prefs, tick) { mutableStateOf(prefs.getBoolean("block_auto_speedup", false)) }
 
     var expandFeature by remember { mutableStateOf(true) }
     var expandBottomBar by remember { mutableStateOf(true) }
@@ -255,10 +243,8 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
     val allSelected = blockNews && unlockVip && deepCleanVip && removeAds && blockCoinTaskBall && liteTeenager && removeCloudControl &&
             hideNearby && hideVideo && hideWelfare && hideIm && hideWeb && hideGuard &&
             hideDeepseek && hideShopmall && hideBus && hideFilm && hideAi && hideKouxin &&
-            hideToolClean && hideToolSpeedup && hideToolCooling && hideToolSpeedtest &&
-            hideToolNetwork && hideToolSecurity && hideToolKuaikan && hideToolNovel && hideToolGame && hideToolMore &&
-            hideToolPieces && hideToolDouyinCoupon && hideToolFriendMsg &&
-            hideToolVip && hideToolUser && hideToolIm && hideToolEmpower && hideToolDynamicCard && hideToolTarget30 && hideToolArea && hideSpeedUp
+            hideToolVip && hideToolUser && hideToolIm && hideToolEmpower && hideToolDynamicCard && hideToolTarget30 && hideToolArea && hideSpeedUp &&
+            blockAutoSpeedup
 
     // 大标题随内容滚动折叠成小标题栏 (与"全选/取消全选"同一行高度)
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -298,19 +284,6 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                         hideAi = target
                         hideKouxin = target
 
-                        hideToolClean = target
-                        hideToolSpeedup = target
-                        hideToolCooling = target
-                        hideToolSpeedtest = target
-                        hideToolNetwork = target
-                        hideToolSecurity = target
-                        hideToolKuaikan = target
-                        hideToolNovel = target
-                        hideToolGame = target
-                        hideToolMore = target
-                        hideToolPieces = target
-                        hideToolDouyinCoupon = target
-                        hideToolFriendMsg = target
                         hideToolVip = target
                         hideToolUser = target
                         hideToolIm = target
@@ -319,6 +292,7 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                         hideToolTarget30 = target
                         hideToolArea = target
                         hideSpeedUp = target
+                        blockAutoSpeedup = target
 
                         prefs.edit().run {
                             putBoolean("block_news", target)
@@ -342,19 +316,6 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                             putBoolean("hide_tab_ai", target)
                             putBoolean("hide_tab_kouxin", target)
 
-                            putBoolean("hide_tool_clean", target)
-                            putBoolean("hide_tool_speedup", target)
-                            putBoolean("hide_tool_cooling", target)
-                            putBoolean("hide_tool_speedtest", target)
-                            putBoolean("hide_tool_network", target)
-                            putBoolean("hide_tool_security", target)
-                            putBoolean("hide_tool_kuaikan", target)
-                            putBoolean("hide_tool_novel", target)
-                            putBoolean("hide_tool_game", target)
-                            putBoolean("hide_tool_more", target)
-                            putBoolean("hide_tool_pieces", target)
-                            putBoolean("hide_tool_douyin_coupon", target)
-                            putBoolean("hide_tool_friend_msg", target)
                             putBoolean("hide_tool_vip", target)
                             putBoolean("hide_tool_user", target)
                             putBoolean("hide_tool_im", target)
@@ -363,6 +324,7 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                             putBoolean("hide_tool_target30", target)
                             putBoolean("hide_tool_area", target)
                             putBoolean("hide_speed_up", target)
+                            putBoolean("block_auto_speedup", target)
                             apply()
                         }
                     }) {
@@ -639,115 +601,11 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
                         SettingItem(
-                            title = "精简工具栏总开关",
-                            subtitle = "隐藏首页整个工具栏区域",
+                            title = "精简工具栏",
+                            subtitle = "隐藏首页整个工具栏区域（5.2.62 起仅支持整体隐藏）",
                             icon = Icons.Default.Apps,
                             checked = hideToolArea,
                             onCheckedChange = { hideToolArea = it; prefs.edit().putBoolean("hide_tool_area", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简垃圾清理",
-                            subtitle = "隐藏首页工具栏中的清理入口",
-                            icon = Icons.Default.Delete,
-                            checked = hideToolClean,
-                            onCheckedChange = { hideToolClean = it; prefs.edit().putBoolean("hide_tool_clean", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简手机加速",
-                            subtitle = "隐藏首页工具栏中的加速入口",
-                            icon = Icons.Default.Speed,
-                            checked = hideToolSpeedup,
-                            onCheckedChange = { hideToolSpeedup = it; prefs.edit().putBoolean("hide_tool_speedup", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简手机降温",
-                            subtitle = "隐藏首页工具栏中的降温入口",
-                            icon = Icons.Default.Thermostat,
-                            checked = hideToolCooling,
-                            onCheckedChange = { hideToolCooling = it; prefs.edit().putBoolean("hide_tool_cooling", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简网络测速",
-                            subtitle = "隐藏首页工具栏中的测速入口",
-                            icon = Icons.Default.WifiTethering,
-                            checked = hideToolSpeedtest,
-                            onCheckedChange = { hideToolSpeedtest = it; prefs.edit().putBoolean("hide_tool_speedtest", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简网络加速",
-                            subtitle = "隐藏首页工具栏中的网络加速入口",
-                            icon = Icons.Default.NetworkCheck,
-                            checked = hideToolNetwork,
-                            onCheckedChange = { hideToolNetwork = it; prefs.edit().putBoolean("hide_tool_network", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简安全检测",
-                            subtitle = "隐藏首页工具栏中的安全检测入口",
-                            icon = Icons.Default.Security,
-                            checked = hideToolSecurity,
-                            onCheckedChange = { hideToolSecurity = it; prefs.edit().putBoolean("hide_tool_security", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简快看",
-                            subtitle = "隐藏首页工具栏中的快看入口",
-                            icon = Icons.Default.PlayCircle,
-                            checked = hideToolKuaikan,
-                            onCheckedChange = { hideToolKuaikan = it; prefs.edit().putBoolean("hide_tool_kuaikan", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简免费小说",
-                            subtitle = "隐藏首页工具栏中的免费小说入口",
-                            icon = Icons.Default.Book,
-                            checked = hideToolNovel,
-                            onCheckedChange = { hideToolNovel = it; prefs.edit().putBoolean("hide_tool_novel", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简游戏中心",
-                            subtitle = "隐藏首页工具栏中的游戏中心入口",
-                            icon = Icons.Default.Gamepad,
-                            checked = hideToolGame,
-                            onCheckedChange = { hideToolGame = it; prefs.edit().putBoolean("hide_tool_game", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简更多",
-                            subtitle = "隐藏首页工具栏中的更多入口",
-                            icon = Icons.Default.MoreVert,
-                            checked = hideToolMore,
-                            onCheckedChange = { hideToolMore = it; prefs.edit().putBoolean("hide_tool_more", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简文件碎片",
-                            subtitle = "隐藏首页工具栏中的文件碎片入口",
-                            icon = Icons.Default.BrokenImage,
-                            checked = hideToolPieces,
-                            onCheckedChange = { hideToolPieces = it; prefs.edit().putBoolean("hide_tool_pieces", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简抖音优惠券",
-                            subtitle = "隐藏首页工具栏中的抖音优惠券入口",
-                            icon = Icons.Default.LocalOffer,
-                            checked = hideToolDouyinCoupon,
-                            onCheckedChange = { hideToolDouyinCoupon = it; prefs.edit().putBoolean("hide_tool_douyin_coupon", it).apply() }
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-                        SettingItem(
-                            title = "精简好友消息",
-                            subtitle = "隐藏首页工具栏中的好友消息入口",
-                            icon = Icons.Default.ChatBubble,
-                            checked = hideToolFriendMsg,
-                            onCheckedChange = { hideToolFriendMsg = it; prefs.edit().putBoolean("hide_tool_friend_msg", it).apply() }
                         )
                         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
                         SettingItem(
@@ -812,6 +670,14 @@ fun SettingsScreen(prefs: SharedPreferences, offlineMode: Boolean, onBack: () ->
                             icon = Icons.Default.Speed,
                             checked = hideSpeedUp,
                             onCheckedChange = { hideSpeedUp = it; prefs.edit().putBoolean("hide_speed_up", it).apply() }
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+                        SettingItem(
+                            title = "禁止自动加速",
+                            subtitle = "连接 WiFi 后跳过自动网络加速（连接弹窗不再进入加速步骤）",
+                            icon = Icons.Default.Speed,
+                            checked = blockAutoSpeedup,
+                            onCheckedChange = { blockAutoSpeedup = it; prefs.edit().putBoolean("block_auto_speedup", it).apply() }
                         )
                     }
                 }

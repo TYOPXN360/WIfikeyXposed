@@ -21,8 +21,8 @@ android {
         applicationId = "com.ty.wifikeyxposed"
         minSdk = 30
         targetSdk = 36
-        versionCode = 12
-        versionName = "1.7.0"
+        versionCode = 13
+        versionName = "1.7.5-pre1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
